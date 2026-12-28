@@ -75,13 +75,39 @@ export const AiAssistantDrawer: React.FC<AiAssistantDrawerProps> = ({
         action: { type: 'navigate', page: 'Upload Permission' },
       }
     }
-    if (lower.includes('today') || lower.includes('how many') || lower.includes('student')) {
+    if (lower.includes('faculty') || lower.includes('teacher') || lower.includes('affected')) {
+      const facList = [...new Set(todayPublished.map((a) => `${a.faculty_name} (${a.faculty_id})`))]
       return {
-        reply: `Today (${today}), there are ${todayRolls.length} eligible student(s) across ${todayPublished.length} period record(s) in your scope${todayRolls.length ? `: ${todayRolls.slice(0, 12).join(', ')}` : ''}.`,
+        reply: facList.length
+          ? `Today (${today}), ${facList.length} faculty member(s) have approved student permissions: ${facList.join(', ')}.`
+          : `No faculty members have active student permissions scheduled for today (${today}).`,
+      }
+    }
+    if (lower.includes('upcoming') || lower.includes('tomorrow') || lower.includes('future')) {
+      const upcoming = scopedAssignments.filter((a) => a.date > today && a.status === 'published')
+      const upRolls = [...new Set(upcoming.map((a) => a.roll))]
+      return {
+        reply: upcoming.length
+          ? `There are ${upcoming.length} upcoming period record(s) for ${upRolls.length} student(s) (${upRolls.slice(0, 10).join(', ')}).`
+          : 'There are no upcoming permissions scheduled after today.',
+      }
+    }
+    if (lower.includes('revok')) {
+      const rev = scopedAssignments.filter((a) => a.status === 'revoked')
+      return {
+        reply: `There are ${rev.length} revoked student-period record(s) in your ${profile.role.toUpperCase()} scope.`,
+      }
+    }
+    if (lower.includes('today') || lower.includes('how many') || lower.includes('student') || lower.includes('roll')) {
+      const courses = [...new Set(todayPublished.map((a) => `${a.course} (${a.period})`))]
+      return {
+        reply: todayRolls.length
+          ? `Today (${today}): ${todayRolls.length} student(s) [${todayRolls.join(', ')}] across ${courses.join(', ')}.`
+          : `No students have approved permissions for today (${today}).`,
       }
     }
     return {
-      reply: `In your ${profile.role.toUpperCase()} scope: ${todayRolls.length} student(s) have permission today, and ${scopedAssignments.filter((a) => a.status === 'published').length} total published period records exist. Try asking "How many students today?", "Copy today's rolls", or "Open Reports".`,
+      reply: `In your ${profile.role.toUpperCase()} scope: ${todayRolls.length} student(s) today, ${scopedAssignments.filter((a) => a.date > today && a.status === 'published').length} upcoming records, and ${scopedAssignments.filter((a) => a.status === 'published').length} total published records. Try asking "Which faculty are affected today?", "Any upcoming permissions?", "Copy today's rolls", or "Open Reports".`,
     }
   }
 
