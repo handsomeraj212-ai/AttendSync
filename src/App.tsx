@@ -51,6 +51,7 @@ import {
   supabase,
 } from './services/backend.ts'
 import { DashboardLayout, type NavItem } from './layouts/DashboardLayout.tsx'
+import { AiAssistantDrawer } from './components/AiAssistantDrawer.tsx'
 import { LoginPage } from './pages/auth/LoginPage.tsx'
 import { HodPages } from './pages/hod/HodPages.tsx'
 import { FacultyPages } from './pages/faculty/FacultyPages.tsx'
@@ -108,6 +109,7 @@ export function App() {
   const [authError, setAuthError] = useState('')
   const [busy, setBusy] = useState(false)
   const [installPrompt, setInstallPrompt] = useState<any>(null)
+  const [aiOpen, setAiOpen] = useState(false)
 
   const showToast = (msg: string) => {
     setToast(msg)
@@ -575,6 +577,7 @@ export function App() {
           await installPrompt.prompt()
           setInstallPrompt(null)
         }}
+        onOpenAiAssistant={() => setAiOpen(true)}
       >
         {profile.role === 'hod' && (
           <HodPages
@@ -717,6 +720,19 @@ export function App() {
           />
         )}
       </DashboardLayout>
+
+      <AiAssistantDrawer
+        open={aiOpen}
+        onClose={() => setAiOpen(false)}
+        profile={profile}
+        state={state}
+        availablePages={navItems.map((n) => n.id)}
+        onNavigate={(p) => {
+          setPage(p)
+          setGlobalSearch('')
+        }}
+        onCopyRolls={handleCopyRolls}
+      />
 
       {toast && (
         <div

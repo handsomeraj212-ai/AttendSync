@@ -9,6 +9,7 @@ import {
   Menu,
   Moon,
   Search,
+  Sparkles,
   Sun,
   X,
 } from 'lucide-react'
@@ -39,6 +40,7 @@ interface DashboardLayoutProps {
   onGlobalSearchChange: (q: string) => void
   installPrompt: any
   onInstallApp: () => void
+  onOpenAiAssistant?: () => void
   children: React.ReactNode
 }
 
@@ -58,6 +60,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   onGlobalSearchChange,
   installPrompt,
   onInstallApp,
+  onOpenAiAssistant,
   children,
 }) => {
   const [mobileOpen, setMobileOpen] = React.useState(false)
@@ -254,6 +257,18 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                 className="btn-secondary !py-1.5 !px-3 !text-xs hidden sm:inline-flex"
               >
                 <Download size={14} /> Install
+              </button>
+            )}
+
+            {onOpenAiAssistant && (
+              <button
+                type="button"
+                aria-label="AI Assistant"
+                onClick={onOpenAiAssistant}
+                className="btn-secondary !py-1.5 !px-3 !text-xs"
+              >
+                <Sparkles size={14} className="text-[#7849eb]" />
+                <span className="hidden sm:inline">Ask AI</span>
               </button>
             )}
 
