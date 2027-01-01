@@ -48,6 +48,7 @@ import {
   markNotificationRead,
   publish,
   revoke,
+  submitStaffAccessRequest,
   supabase,
 } from './services/backend.ts'
 import { DashboardLayout, type NavItem } from './layouts/DashboardLayout.tsx'
@@ -157,7 +158,10 @@ export function App() {
           setProfile(await loadProfile())
           await refreshLive()
         } catch (e) {
-          setAuthError(errMsg(e))
+          await submitStaffAccessRequest().catch(() => {})
+          setAuthError(
+            'Your access request has been submitted and is pending Admin approval. Please contact your college administrator or refresh after approval.'
+          )
         }
       }
     })

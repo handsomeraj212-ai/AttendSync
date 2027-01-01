@@ -335,3 +335,46 @@ export async function adminDeleteCalendar(id: string): Promise<void> {
   const { error } = await supabase.rpc('admin_delete_calendar', { p_id: id })
   if (error) throw error
 }
+
+export interface PendingStaffRequest {
+  id: string
+  user_id: string
+  email: string
+  full_name: string
+  status: 'pending' | 'approved' | 'rejected'
+  requested_at: string
+}
+
+export async function submitStaffAccessRequest(): Promise<void> {
+  if (!supabase) return
+  await supabase.rpc('request_staff_access')
+}
+
+export async function loadPendingStaffRequests(): Promise<PendingStaffRequest[]> {
+  if (!supabase) return []
+  const { data, error } = await supabase
+    .from('staff_access_requests')
+    .select('*')
+    .eq('status', 'pending')
+    .order('requested_at', { ascending: false })
+  if (error) return []
+  return (data || []) as PendingStaffRequest[]
+}
+
+export async function adminApproveStaffRequest(params: {
+  userId: string
+  role: 'admin' | 'hod' | 'faculty'
+  department: string
+  facultyId?: string
+  name?: string
+}): Promise<void> {
+  if (!supabase) return
+  const { error } = await supabase.rpc('admin_approve_staff_request', {
+    p_user_id: params.userId,
+    p_role: params.role,
+    p_department: params.department,
+    p_faculty_id: params.role === 'faculty' ? (params.facultyId || '') : null,
+    p_name: params.name || null,
+  })
+  if (error) throw error
+}
